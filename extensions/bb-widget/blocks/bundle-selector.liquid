@@ -1,0 +1,73 @@
+{% if block.settings.bundles != blank %}
+  <bb-bundle-selector class="bb-bundle-widget" style="--bb-accent: {{ block.settings.accent }}; --bb-background: {{ block.settings.background }}; --bb-foreground: {{ block.settings.text }}; --bb-title: {{ block.settings.title_size }}px; --bb-mobile-title: {{ block.settings.mobile_title_size }}px;" {{ block.shopify_attributes }}>
+    <fieldset class="bb-bundle-fieldset">
+      <legend>{{ block.settings.heading | escape }}</legend>
+      {% for bundle in block.settings.bundles %}
+        {% assign selected = bundle.selected_or_first_available_variant %}
+        {% assign items = bundle.metafields.bb_smart_bundles.components.value %}
+        <div class="bb-offer" data-bundle-offer>
+          <label class="bb-offer-label">
+            <input type="radio" name="bb-offer-{{ block.id }}" value="{{ forloop.index0 }}" {% if forloop.first %}checked{% endif %}>
+            <span class="bb-offer-copy">
+              <span class="bb-offer-title">{{ bundle.title | escape }} {% if bundle.metafields.bb_smart_bundles.badge.value != blank %}<span class="bb-badge">{{ bundle.metafields.bb_smart_bundles.badge.value | escape }}</span>{% endif %}</span>
+              <span class="bb-description">{{ bundle.metafields.bb_smart_bundles.description.value | escape }}</span>
+            </span>
+            <span class="bb-prices"><span data-bb-price>{{ selected.price | money }}</span><s data-bb-compare {% unless selected.compare_at_price > selected.price %}hidden{% endunless %}>{{ selected.compare_at_price | money }}</s><span data-bb-saving {% unless selected.compare_at_price > selected.price %}hidden{% endunless %}>{{ 'Save' }} {{ selected.compare_at_price | minus: selected.price | money }}</span></span>
+          </label>
+          <div class="bb-options" data-bb-options {% unless forloop.first %}hidden{% endunless %}>
+            {% if items != blank %}
+              <div class="bb-components">
+                {% for item in items %}
+                  <div class="bb-component">
+                    <div class="bb-component-image">
+                      {% if item.image != blank %}<img src="{{ item.image | escape }}" alt="{{ item.title | escape }}" width="130" height="130" loading="lazy">{% endif %}
+                      {% if item.quantity > 1 %}<span class="bb-count">×{{ item.quantity }}</span>{% endif %}
+                      <span class="bb-tick" aria-hidden="true">✓</span>
+                    </div>
+                    <span>{{ item.title | escape }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <label class="bb-variant-label" {% if bundle.has_only_default_variant %}hidden{% endif %}>
+              {{ block.settings.variant_label | escape }}
+              <select data-bb-variant>
+                {% for variant in bundle.variants %}
+                  <option value="{{ variant.id }}" data-price="{{ variant.price | money | escape }}" data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}" data-save="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | minus: variant.price | money | escape }}{% endif %}" {% if variant.id == selected.id %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>{{ variant.title | escape }}{% unless variant.available %} — Sold out{% endunless %}</option>
+                {% endfor %}
+              </select>
+            </label>
+            {% if block.settings.personalization %}
+              <label class="bb-variant-label">{{ block.settings.personalization_label | escape }}<input type="text" maxlength="40" data-bb-engraving></label>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </fieldset>
+    <button type="button" data-bb-add class="bb-add">{{ block.settings.button_label | escape }}</button>
+    <p data-bb-error role="status" hidden></p>
+  </bb-bundle-selector>
+{% elsif request.design_mode %}
+  <p {{ block.shopify_attributes }}>Select your published bundle products in this app block.</p>
+{% endif %}
+{% schema %}
+{
+  "name": "BB bundle selector",
+  "target": "section",
+  "stylesheet": "bb-bundles.css",
+  "javascript": "bb-bundles.js",
+  "settings": [
+    {"type":"product_list","id":"bundles","label":"Bundle products","limit":5},
+    {"type":"text","id":"heading","label":"Heading","default":"Choose your set"},
+    {"type":"text","id":"variant_label","label":"Variant label","default":"Choose your options"},
+    {"type":"text","id":"button_label","label":"Button text","default":"Add bundle to cart"},
+    {"type":"checkbox","id":"personalization","label":"Enable order personalization","default":false},
+    {"type":"text","id":"personalization_label","label":"Personalization label","default":"Engraving name"},
+    {"type":"color","id":"accent","label":"Accent","default":"#31594a"},
+    {"type":"color","id":"text","label":"Text","default":"#25241f"},
+    {"type":"color","id":"background","label":"Background","default":"#f5f1e7"},
+    {"type":"range","id":"title_size","label":"Desktop title size","min":14,"max":36,"step":1,"unit":"px","default":22},
+    {"type":"range","id":"mobile_title_size","label":"Mobile title size","min":12,"max":30,"step":1,"unit":"px","default":18}
+  ]
+}
+{% endschema %}

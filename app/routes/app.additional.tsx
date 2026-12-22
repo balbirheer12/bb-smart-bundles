@@ -1,0 +1,8 @@
+import type {LoaderFunctionArgs} from "react-router";
+import {useLoaderData} from "react-router";
+import {billingEnabled,planSelectionUrl} from "../lib/billing.server";
+import {authenticate} from "../shopify.server";
+import "../styles.css";
+export const loader=async({request}:LoaderFunctionArgs)=>{const {session}=await authenticate.admin(request);return {enabled:billingEnabled(session.shop),url:billingEnabled(session.shop)?planSelectionUrl(session.shop):null}};
+const plans=[{name:"Starter",price:5,desc:"5 bundle offers · fixed bundles"},{name:"Growth",price:12,desc:"25 bundle offers · fixed bundles"},{name:"Pro",price:24,desc:"Unlimited bundle offers · fixed bundles"}];
+export default function Pricing(){const {enabled,url}=useLoaderData<typeof loader>();return <div className="bb-main"><a className="bb-secondary" href="/app">← Dashboard</a><div className="bb-heading"><div><h1>App pricing</h1><p>Monthly subscription plans. Pricing is configured and approved through Shopify.</p></div></div><div className="bb-stats">{plans.map(p=><div key={p.name}><h2>{p.name}</h2><strong>${p.price}<small> / month</small></strong><p>{p.desc}</p>{enabled&&url?<a className="bb-primary" target="_top" href={url}>Select plan in Shopify</a>:<small>Development mode — no charge</small>}</div>)}</div><section className="bb-panel"><h2>Launch checklist</h2><ol><li>Configure pricing in the Shopify Developer Dashboard.</li><li>Test Shopify App Pricing subscriptions and entitlement checks.</li><li>Test real bundle orders, inventory, refunds and theme compatibility.</li><li>Complete privacy, billing and app review requirements before distribution.</li></ol></section></div>}

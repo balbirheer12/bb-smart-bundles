@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validateOffer} from "../app/lib/validation.ts";
+const good={title:"Walk kit",price:"119",compareAt:"149",components:[{productId:"gid://shopify/Product/1",quantity:1},{productId:"gid://shopify/Product/2",quantity:2}]};
+test("normalizes valid offers",()=>assert.equal(validateOffer(good).price,"119.00"));
+test("rejects no components",()=>assert.throws(()=>validateOffer({...good,components:[]})));
+test("rejects negative price",()=>assert.throws(()=>validateOffer({...good,price:-1})));
+test("rejects invalid compare-at price",()=>assert.throws(()=>validateOffer({...good,compareAt:99})));
+test("rejects duplicate product",()=>assert.throws(()=>validateOffer({...good,components:[good.components[0],good.components[0]]})));
+test("rejects invalid qty",()=>assert.throws(()=>validateOffer({...good,components:[good.components[0],{...good.components[1],quantity:0}]})));
